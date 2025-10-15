@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Calculateur Tissu (m/kg)</title>
+  <meta name="theme-color" content="#111827">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    :root{--bg:#0b1220;--card:#121a2b;--pri:#22c55e;--text:#e5e7eb;--muted:#94a3b8;--line:#1f2937}
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue","Noto Sans","Liberation Sans",Arial,"Apple Color Emoji","Segoe UI Emoji"}
+    .wrap{max-width:680px;margin:0 auto;padding:20px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:18px}
+    h1{font-size:1.35rem;margin:8px 0 14px 0;text-align:center}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .full{grid-column:1/-1}
+    label{font-size:.9rem;color:var(--muted)}
+    input{width:100%;padding:14px 12px;border-radius:12px;border:1px solid var(--line);background:#0b152a;color:var(--text);font-size:1.05rem}
+    input:focus{outline:2px solid var(--pri);outline-offset:2px}
+    .row{display:flex;align-items:center;gap:8px}
+    .unit{padding:10px 12px;background:#0b152a;border:1px solid var(--line);border-radius:10px;color:var(--muted);min-width:64px;text-align:center}
+    .btns{display:flex;gap:10px;margin-top:10px}
+    button{flex:1;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0e1a30;color:var(--text);font-size:1rem}
+    button.primary{background:var(--pri);color:#052e12;border:none;font-weight:700}
+    .results{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+    .result{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#0b152a;border:1px solid var(--line);border-radius:12px;margin-top:8px}
+    .result .label{color:var(--muted);font-size:.9rem}
+    .result .value{font-variant-numeric:tabular-nums;font-size:1.15rem}
+    .footer{margin-top:16px;text-align:center;color:var(--muted);font-size:.8rem}
+    .chip{display:inline-block;padding:6px 10px;border-radius:999px;background:#071122;border:1px solid var(--line);margin:4px 6px;color:var(--muted);font-size:.8rem}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Calculateur Tissu — mètre/kg</h1>
+      <div class="grid">
+        <div class="full">
+          <div class="row">
+            <label class="full" for="width">Largeur</label>
+          </div>
+          <div class="row">
+            <input id="width" type="number" inputmode="decimal" step="0.01" placeholder="ex. 150">
+            <div class="unit">cm</div>
+          </div>
+        </div>
+
+        <div class="full">
+          <div class="row">
+            <label class="full" for="gsm">Poids surfacique (GSM)</label>
+          </div>
+          <div class="row">
+            <input id="gsm" type="number" inputmode="decimal" step="0.1" placeholder="ex. 280">
+            <div class="unit">g/m²</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="row">
+            <label class="full" for="rollkg">Poids du rouleau</label>
+          </div>
+          <div class="row">
+            <input id="rollkg" type="number" inputmode="decimal" step="0.01" placeholder="(optionnel)">
+            <div class="unit">kg</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="row">
+            <label class="full" for="targetm">Longueur cible</label>
+          </div>
+          <div class="row">
+            <input id="targetm" type="number" inputmode="decimal" step="0.1" placeholder="(optionnel)">
+            <div class="unit">m</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button id="reset">Réinitialiser</button>
+        <button class="primary" id="calc">Calculer</button>
+      </div>
+
+      <div class="results" id="results" hidden>
+        <div class="chip">Formules</div>
+        <div class="chip">g/m = GSM × (Largeur_m)</div>
+        <div class="chip">m/kg = 1000 / (g/m)</div>
+
+        <div class="result">
+          <div class="label">Poids par mètre linéaire</div>
+          <div class="value" id="gm">—</div>
+        </div>
+        <div class="result">
+          <div class="label">Mètres par kilogramme</div>
+          <div class="value" id="mpkg">—</div>
+        </div>
+        <div class="result">
+          <div class="label">Kilogrammes par mètre</div>
+          <div class="value" id="kgpm">—</div>
+        </div>
+        <div class="result">
+          <div class="label">Kilogrammes pour 100 m</div>
+          <div class="value" id="kg100">—</div>
+        </div>
+        <div class="result">
+          <div class="label">Longueur estimée (depuis rouleau)</div>
+          <div class="value" id="mlen">—</div>
+        </div>
+        <div class="result">
+          <div class="label">Poids requis (pour longueur cible)</div>
+          <div class="value" id="needkg">—</div>
+        </div>
+      </div>
+
+      <div class="footer">
+        Astuce : l’app garde vos derniers chiffres. Ajoutez-la à l’écran d’accueil pour l’ouvrir en 1 tap.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function fmt(n, d=2){
+      if(!isFinite(n)) return "—";
+      return new Intl.NumberFormat('fr-FR', {maximumFractionDigits:d}).format(n);
+    }
+
+    function calc(){
+      const width_cm = parseFloat($('width').value);
+      const gsm = parseFloat($('gsm').value);
+      const rollkg = parseFloat($('rollkg').value);
+      const targetm = parseFloat($('targetm').value);
+
+      if(!(width_cm>0 && gsm>0)){
+        $('results').hidden = false;
+        $('gm').textContent = '—';
+        $('mpkg').textContent = '—';
+        $('kgpm').textContent = '—';
+        $('kg100').textContent = '—';
+        $('mlen').textContent = '—';
+        $('needkg').textContent = '—';
+        return;
+      }
+
+      const width_m = width_cm/100;
+      const gpm = gsm * width_m;            // g/m
+      const mpkg = 1000 / gpm;              // m/kg
+      const kgpm = gpm / 1000;              // kg/m
+      const kg100 = kgpm * 100;             // kg/100m
+      const mlen = (isFinite(rollkg) && rollkg>0) ? mpkg * rollkg : NaN;
+      const needkg = (isFinite(targetm) && targetm>0) ? kgpm * targetm : NaN;
+
+      $('gm').textContent = fmt(gpm, 0) + " g/m";
+      $('mpkg').textContent = fmt(mpkg, 2) + " m/kg";
+      $('kgpm').textContent = fmt(kgpm, 4) + " kg/m";
+      $('kg100').textContent = fmt(kg100, 2) + " kg/100m";
+      $('mlen').textContent = isFinite(mlen) ? fmt(mlen,2) + " m" : "—";
+      $('needkg').textContent = isFinite(needkg) ? fmt(needkg,2) + " kg" : "—";
+
+      $('results').hidden = false;
+
+      // Save
+      localStorage.setItem('fabric.width', $('width').value);
+      localStorage.setItem('fabric.gsm', $('gsm').value);
+      localStorage.setItem('fabric.rollkg', $('rollkg').value);
+      localStorage.setItem('fabric.targetm', $('targetm').value);
+    }
+
+    function load(){
+      const w = localStorage.getItem('fabric.width'); if(w) $('width').value = w;
+      const g = localStorage.getItem('fabric.gsm'); if(g) $('gsm').value = g;
+      const rk = localStorage.getItem('fabric.rollkg'); if(rk) $('rollkg').value = rk;
+      const tm = localStorage.getItem('fabric.targetm'); if(tm) $('targetm').value = tm;
+      if($('width').value && $('gsm').value) calc();
+    }
+
+    $('calc').addEventListener('click', calc);
+    $('reset').addEventListener('click', ()=>{
+      ['width','gsm','rollkg','targetm'].forEach(id=>$(id).value='');
+      localStorage.removeItem('fabric.width');
+      localStorage.removeItem('fabric.gsm');
+      localStorage.removeItem('fabric.rollkg');
+      localStorage.removeItem('fabric.targetm');
+      $('results').hidden = true;
+    });
+
+    window.addEventListener('load', ()=>{
+      load();
+      if('serviceWorker' in navigator){
+        navigator.serviceWorker.register('./sw.js').catch(()=>{});
+      }
+    });
+  </script>
+</body>
+</html>
